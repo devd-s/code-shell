@@ -8,8 +8,8 @@ def parse(request: str) -> str:
         return ""
     
     parts= lines[0].split()
-    if len(parts) < 2:
-        return "/"
+    # if len(parts) < 2:
+    #     return "/"
     
     return parts[1]
 
@@ -25,10 +25,8 @@ def main():
         path = parse(request)
         if path != "/":
             sock.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
-#            sock.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
         else:
-#            sock.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
-            sock.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
+            sock.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
 
 
 
