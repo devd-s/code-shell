@@ -9,7 +9,19 @@ def parse(request: str) -> str:
     
     parts= lines[0].split()
 
+    print (parts[1],"adjgdajhgjahdbjk")
+
     return parts[1]
+
+# def echo_parser(request: str) -> str:
+#     """Echo Parser"""
+#     lines = request.split("\r\n")
+#     if not lines:
+#         return ""
+#     parts= lines[0].split("/")
+
+#     return parts[2]
+
 
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
@@ -23,6 +35,8 @@ def main():
         path = parse(request)
         if path == "/":
             sock.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
+        elif path.startswith("/echo/"):
+            return f"HTTP/1.1 200 OK\r\n\Content-Type: text/plain\r\nContent-Length: {len([path[6:]])}\r\n\r\npath[6:]"
         else:
             sock.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
 
