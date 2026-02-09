@@ -36,7 +36,7 @@ def main():
         if path == "/":
             sock.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
         elif path.startswith("/echo/"):
-            return f"HTTP/1.1 200 OK\r\n\Content-Type: text/plain\r\nContent-Length: {len([path[6:]])}\r\n\r\npath[6:]"
+            return f"HTTP/1.1 200 OK\r\n\Content-Type: text/plain\r\nContent-Length: {len([path[6:]])}\r\n\r\n{path[6:]}"
         else:
             sock.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
 
