@@ -8,7 +8,7 @@ def parse(request: str) -> str:
         return ""
     
     parts= lines[0].split()
-    if len(parts) > 2:
+    if len(parts) < 2:
         return "/"
     
     return parts[1]
