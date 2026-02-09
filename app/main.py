@@ -13,9 +13,6 @@ def parse(request: str) -> str:
     
     return parts[1]
 
-
-
-
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!")
@@ -31,7 +28,6 @@ def main():
         else:
             sock.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
 
-    
 
 
 if __name__ == "__main__":
