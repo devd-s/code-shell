@@ -23,10 +23,12 @@ def main():
     with sock:
         request = sock.recv(4096).decode("utf-8")
         path = parse(request)
-        if path == "/":
+        if path != "/":
             sock.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
+#            sock.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
         else:
-            sock.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+#            sock.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+            sock.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
 
 
 
