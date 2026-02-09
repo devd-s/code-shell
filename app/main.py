@@ -9,7 +9,6 @@ def parse(request: str) -> str:
     
     parts= lines[0].split()
 
-    
     return parts[1]
 
 def main():
