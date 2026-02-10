@@ -42,7 +42,7 @@ def main():
     print("Logs from your program will appear here!")
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
     sock,adr = server_socket.accept() # wait for client
-    th = threading.Thread(target=handle_client, args=(sock,adr))
+    th = threading.Thread(target=handle_client, args=(sock))
     th.start()
 #    print (f"Received connection from {adr}")
 #    sock.send(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
