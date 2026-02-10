@@ -41,9 +41,10 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!")
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
-    sock,adr = server_socket.accept() # wait for client
-    th = threading.Thread(target=handle_client, args=(sock,), daemon=True)
-    th.start()
+    while True:
+        sock,adr = server_socket.accept() # wait for client
+        th = threading.Thread(target=handle_client, args=(sock,), daemon=True)
+        th.start()
 #    print (f"Received connection from {adr}")
 #    sock.send(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
     with sock:
