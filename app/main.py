@@ -1,5 +1,24 @@
 import socket  # noqa: F401
 
+
+# GET /user-agent HTTP/1.1\r\n
+# Host: localhost:4221\r\n
+# User-Agent: curl/7.64.1\r\n
+# Accept: */*\r\n
+# \r\n
+
+
+def get_header(request: str, header_name: str) -> str:
+    """Get header value from HTTP Request"""
+
+    prefix = header_name.lower() + ":"
+    for line in request.split("\r\n"):
+        if not line: 
+            break
+        if line.lower().startswith(prefix):
+            return line.split(":", 1)[1].strip()
+    return ""
+
 def parse(request: str) -> str:
     """Parse HTTP request"""
 
@@ -9,19 +28,7 @@ def parse(request: str) -> str:
     
     parts= lines[0].split()
 
-    print (parts[1],"adjgdajhgjahdbjk")
-
     return parts[1]
-
-# def echo_parser(request: str) -> str:
-#     """Echo Parser"""
-#     lines = request.split("\r\n")
-#     if not lines:
-#         return ""
-#     parts= lines[0].split("/")
-
-#     return parts[2]
-
 
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
@@ -36,11 +43,12 @@ def main():
         if path == "/":
             sock.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
         elif path.startswith("/echo/"):
-            #return f"HTTP/1.1 200 OK\r\n\Content-Type: text/plain\r\nContent-Length: {len([path[6:]])}\r\n\r\n{path[6:]}"
             sock.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(path[6:])}\r\n\r\n{path[6:]}", "utf-8"))
+        elif path.startswith("/user-agent"):
+            header = get_header(request,"User-Agent")
+            sock.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header.encode("utf-8"))}\r\n\r\n{header.encode("utf-8")}", "utf-8"))
         else:
             sock.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
-
 
 
 if __name__ == "__main__":
