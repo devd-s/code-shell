@@ -13,7 +13,7 @@ def handle_client(connection: socket.socket):
     """handle multiple connections of client"""
     with connection:
         _ = connection.recv(4096)
-        connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n"))
+        connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
 
 def get_header(request: str, header_name: str) -> str:
     """Get header value from HTTP Request"""
