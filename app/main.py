@@ -1,4 +1,5 @@
 import socket  # noqa: F401
+import threading
 
 
 # GET /user-agent HTTP/1.1\r\n
@@ -7,6 +8,12 @@ import socket  # noqa: F401
 # Accept: */*\r\n
 # \r\n
 
+
+def handle_client(connection: socket.socket):
+    """handle multiple connections of client"""
+    with connection:
+        _ = connection.recv(4096)
+        connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n"))
 
 def get_header(request: str, header_name: str) -> str:
     """Get header value from HTTP Request"""
@@ -35,6 +42,8 @@ def main():
     print("Logs from your program will appear here!")
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
     sock,adr = server_socket.accept() # wait for client
+    th = threading.Thread(target=handle_client, args=(sock,adr))
+    th.start()
 #    print (f"Received connection from {adr}")
 #    sock.send(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
     with sock:
