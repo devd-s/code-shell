@@ -81,7 +81,7 @@ def main():
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
     while True:
         sock,adr = server_socket.accept() # wait for client
-        th = threading.Thread(target=handle_client, args=(sock,), daemon=True)
+        th = threading.Thread(target=handle_client, args=(sock,files_directory), daemon=True)
         th.start()
     #    print (f"Received connection from {adr}")
     #    sock.send(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
