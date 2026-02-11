@@ -40,7 +40,7 @@ def handle_client(connection: socket.socket, files_directory: str | None):
                 connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
                 return
             filename=path[len("/files/"):]
-            basename= os.basename(filename)
+            basename= os.path.basename(filename)
             full_path=os.path.join(files_directory,basename) # To get complete path
             try:
                 with open(full_path, "rb") as f:
