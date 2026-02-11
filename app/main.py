@@ -1,6 +1,7 @@
 import socket  # noqa: F401
 import threading
-
+import sys
+import os
 
 # GET /user-agent HTTP/1.1\r\n
 # Host: localhost:4221\r\n
@@ -8,8 +9,16 @@ import threading
 # Accept: */*\r\n
 # \r\n
 
+def get_args() -> str | None:
+    """Get comamnd Line argument"""
+    if "--directory" in sys.argv:
+        get_ind = sys.argv.index("--directory")
+        if get_ind + 1 < len(sys.argv):
+            return sys.argv[get_ind+1]
+    return None
 
-def handle_client(connection: socket.socket):
+
+def handle_client(connection: socket.socket, files_directroy: str | None):
     """handle multiple connections of client"""
     with connection:
         # _ = connection.recv(4096)
@@ -18,11 +27,28 @@ def handle_client(connection: socket.socket):
         path = parse(request)
         if path == "/":
             connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
+            return
         elif path.startswith("/echo/"):
             connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(path[6:])}\r\n\r\n{path[6:]}", "utf-8"))
+            return
         elif path.startswith("/user-agent"):
             header = get_header(request,"User-Agent")
             connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header)}\r\n\r\n{header}", "utf-8"))
+            return
+        elif path.startswith("/files/"):
+            if not files_directroy:
+                connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+                return
+            filename=path[len("/files/"):]
+            basename= os.basename(filename)
+            full_path=os.path.join(files_directroy,basename) # To get complete path
+            try:
+                with open(full_path, "rb") as f:
+                    contents =f.read()
+                    connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {len(contents)}\r\n\r\n", "utf-8") + contents)
+            except FileNotFoundError:
+                connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+            return
         else:
             connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
 
@@ -49,6 +75,7 @@ def parse(request: str) -> str:
     return parts[1]
 
 def main():
+    files_directoy = get_args()
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!")
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
