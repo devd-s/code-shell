@@ -18,7 +18,7 @@ def get_args() -> str | None:
     return None
 
 
-def handle_client(connection: socket.socket, files_directroy: str | None):
+def handle_client(connection: socket.socket, files_directory: str | None):
     """handle multiple connections of client"""
     with connection:
         # _ = connection.recv(4096)
@@ -36,12 +36,12 @@ def handle_client(connection: socket.socket, files_directroy: str | None):
             connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header)}\r\n\r\n{header}", "utf-8"))
             return
         elif path.startswith("/files/"):
-            if not files_directroy:
+            if not files_directory:
                 connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
                 return
             filename=path[len("/files/"):]
             basename= os.basename(filename)
-            full_path=os.path.join(files_directroy,basename) # To get complete path
+            full_path=os.path.join(files_directory,basename) # To get complete path
             try:
                 with open(full_path, "rb") as f:
                     contents =f.read()
@@ -75,7 +75,7 @@ def parse(request: str) -> str:
     return parts[1]
 
 def main():
-    files_directoy = get_args()
+    files_directory = get_args()
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!")
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
