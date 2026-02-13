@@ -92,9 +92,9 @@ def handle_client(connection: socket.socket, files_directory: str | None):
                 with open(full_path, "wb") as f:
                     f.write(body[:len_content])
                     connection.sendall(bytes(f"HTTP/1.1 201 Created\r\n\r\n", "utf-8"))
-            except FileNotFoundError:
-                connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
-            return
+            # except FileNotFoundError:
+            #     connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+            # return
         else:
             connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
 
