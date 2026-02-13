@@ -9,6 +9,42 @@ import os
 # Accept: */*\r\n
 # \r\n
 
+def parse_method(request: str) -> tuple[str,str]:
+    """Get Method"""
+    lines = request.split("\r\n", 1)
+    required_parts = lines[0].split()
+    if len(required_parts) < 2:
+        return ("","")
+    return (required_parts[0], required_parts[1])
+
+def get_header_length(request: str) -> int:
+    """Get header length"""
+    header_len = get_header(request, "Content-Length")
+    return header_len if header_len.isdigit() else 0
+
+// Request line
+POST /files/number HTTP/1.1
+\r\n
+
+// Headers
+Host: localhost:4221\r\n
+User-Agent: curl/7.64.1\r\n
+Accept: */*\r\n
+Content-Type: application/octet-stream  // Header that specifies the format of the request body
+Content-Length: 5\r\n                   // Header that specifies the size of the request body, in bytes
+\r\n
+
+// Request Body
+12345
+
+def get_body(raw: bytes) -> tuple[str, bytes]:
+    """Get body of HTTP Request"""
+    separator = "r\n\r\n"
+    if separator not in raw:
+        return ("", b"")
+    head,body = raw.split(separator,1)
+    return (head.decode("utf-8", errors="replace"), body)
+
 def get_args() -> str | None:
     """Get comamnd Line argument"""
     if "--directory" in sys.argv:
@@ -24,6 +60,9 @@ def handle_client(connection: socket.socket, files_directory: str | None):
         # _ = connection.recv(4096)
         # connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
         request = connection.recv(4096).decode("utf-8")
+        raw = connection.recv(4096)
+        headers,body = get_body(raw)
+        method, path = parse_method(request)
         path = parse(request)
         if path == "/":
             connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
@@ -35,7 +74,7 @@ def handle_client(connection: socket.socket, files_directory: str | None):
             header = get_header(request,"User-Agent")
             connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header)}\r\n\r\n{header}", "utf-8"))
             return
-        elif path.startswith("/files/"):
+        elif method == "GET" and path.startswith("/files/"):
             if not files_directory:
                 connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
                 return
@@ -46,6 +85,20 @@ def handle_client(connection: socket.socket, files_directory: str | None):
                 with open(full_path, "rb") as f:
                     contents =f.read()
                     connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {len(contents)}\r\n\r\n", "utf-8") + contents)
+            except FileNotFoundError:
+                connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+            return
+        elif method == "POST" and path.startswith("/files/"):
+            if not files_directory:
+                connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+                return
+            filename=path[len("/files/"):]
+            basename= os.path.basename(filename)
+            full_path=os.path.join(files_directory,basename) # To get complete path
+            try:
+                with open(full_path, "wb") as f:
+                    contents =f.write(body[:get_header_length(headers)])
+                    connection.sendall(bytes(f"HTTP/1.1 201 Created\r\n\r\n", "utf-8"))
             except FileNotFoundError:
                 connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
             return
