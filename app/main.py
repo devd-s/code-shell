@@ -44,11 +44,11 @@ def handle_client(connection: socket.socket, files_directory: str | None):
     with connection:
         # _ = connection.recv(4096)
         # connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
-        request = connection.recv(4096).decode("utf-8")
+        #request = connection.recv(4096).decode("utf-8")
         raw = connection.recv(4096)
         headers,body = get_body(raw)
-        method, path = parse_method(request)
-        path = parse(request)
+        method, path = parse_method(headers)
+        #path = parse(path)
 
         len_content = int(get_header(headers, "Content-Length") or 0)
         while len(body) < len_content:
