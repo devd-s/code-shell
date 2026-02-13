@@ -49,6 +49,14 @@ def handle_client(connection: socket.socket, files_directory: str | None):
         headers,body = get_body(raw)
         method, path = parse_method(request)
         path = parse(request)
+
+        len_content = int(get_header(headers, "Content-Length") or 0)
+        while len(body) < len_content:
+            more = connection.recv(4096)
+            if not more:
+                break
+            body += more
+
         if path == "/":
             connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
             return
@@ -82,7 +90,7 @@ def handle_client(connection: socket.socket, files_directory: str | None):
             full_path=os.path.join(files_directory,basename) # To get complete path
             try:
                 with open(full_path, "wb") as f:
-                    contents =f.write(body[:get_header_length(headers)])
+                    contents =f.write(body[:len_content])
                     connection.sendall(bytes(f"HTTP/1.1 201 Created\r\n\r\n", "utf-8"))
             except FileNotFoundError:
                 connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
