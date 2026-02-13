@@ -82,9 +82,9 @@ def handle_client(connection: socket.socket, files_directory: str | None):
                 connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
             return
         elif method == "POST" and path.startswith("/files/"):
-            # if not files_directory:
-            #     connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
-            #     return
+            if not files_directory:
+                connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+                return
             filename=path[len("/files/"):]
             basename= os.path.basename(filename)
             full_path=os.path.join(files_directory,basename) # To get complete path
@@ -94,6 +94,8 @@ def handle_client(connection: socket.socket, files_directory: str | None):
                     connection.sendall(bytes(f"HTTP/1.1 201 Created\r\n\r\n", "utf-8"))
             except FileNotFoundError:
                 connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+            except OSError:
+                connection.sendall(b"HTTP/1.1 500 Internal Server Error\r\n\r\n")
             return
         else:
             connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
