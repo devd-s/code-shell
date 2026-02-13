@@ -124,6 +124,8 @@ def parse(request: str) -> str:
 
 def main():
     files_directory = get_args()
+    if files_directory is not None:
+        files_directory = os.path.abspath(files_directory)
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!")
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
