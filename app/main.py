@@ -24,7 +24,7 @@ def get_header_length(request: str) -> int:
 
 def get_body(raw: bytes) -> tuple[str, bytes]:
     """Get body of HTTP Request"""
-    separator = b"r\n\r\n"
+    separator = b"\r\n\r\n"
     if separator not in raw:
         return ("", b"")
     head,body = raw.split(separator,1)
