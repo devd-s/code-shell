@@ -22,21 +22,6 @@ def get_header_length(request: str) -> int:
     header_len = get_header(request, "Content-Length")
     return header_len if header_len.isdigit() else 0
 
-// Request line
-POST /files/number HTTP/1.1
-\r\n
-
-// Headers
-Host: localhost:4221\r\n
-User-Agent: curl/7.64.1\r\n
-Accept: */*\r\n
-Content-Type: application/octet-stream  // Header that specifies the format of the request body
-Content-Length: 5\r\n                   // Header that specifies the size of the request body, in bytes
-\r\n
-
-// Request Body
-12345
-
 def get_body(raw: bytes) -> tuple[str, bytes]:
     """Get body of HTTP Request"""
     separator = "r\n\r\n"
