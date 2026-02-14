@@ -43,7 +43,7 @@ def get_args() -> str | None:
 def handle_client(connection: socket.socket, files_directory: str | None):
     """handle multiple connections of client"""
     while True:
-        with connection:
+        if connection:
             raw = connection.recv(4096)
             headers,body = get_body(raw)
             method, path = parse_method(headers)
