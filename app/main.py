@@ -74,10 +74,10 @@ def handle_client(connection: socket.socket, files_directory: str | None):
                     extra = "Content-Encoding: gzip\r\n"
                 if "gzip" in extra:
                     body_compressed =gzip.compress(path[6:].encode("utf-8"))
-                    connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(body_compressed)}\r\n\r\n", "utf-8"))
+                    connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}{close_hdr}Content-Length: {len(body_compressed)}\r\n\r\n", "utf-8"))
                     connection.sendall(body_compressed)
                 else:
-                    connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(path[6:])}\r\n\r\n{path[6:]}", "utf-8"))
+                    connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}{close_hdr}Content-Length: {len(path[6:])}\r\n\r\n{path[6:]}", "utf-8"))
                 #return
             elif path.startswith("/user-agent"):
                 header = get_header(headers,"User-Agent")
@@ -153,8 +153,6 @@ def main():
         sock,adr = server_socket.accept() # wait for client
         th = threading.Thread(target=handle_client, args=(sock,files_directory), daemon=True)
         th.start()
-    #    print (f"Received connection from {adr}")
-    #    sock.send(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
 
 if __name__ == "__main__":
     main()
