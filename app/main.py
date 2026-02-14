@@ -58,7 +58,7 @@ def handle_client(connection: socket.socket, files_directory: str | None):
             connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
             return
         elif path.startswith("/echo/"):
-            encoding_fetch= get_header(headers, "Accept-encoding").lower()
+            encoding_fetch= get_header(headers, "Accept-Encoding").lower()
             extra = ""
             if encoding_fetch == "gzip":
                 extra = "Content-Encoding: gzip\r\n"
