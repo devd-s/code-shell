@@ -60,10 +60,15 @@ def handle_client(connection: socket.socket, files_directory: str | None):
             return
         elif path.startswith("/echo/"):
             encoding_fetch= get_header(headers, "Accept-Encoding").lower()
+            #body_content = path[6:].encode("utf-8")
             extra = ""
             if encoding_fetch and "gzip" in encoding_fetch:
                 extra = "Content-Encoding: gzip\r\n"
-            connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(path[6:])}\r\n\r\n{gzip.compress(path[6:])}", "utf-8"))
+            if "gzip" in extra:
+                body_compressed =gzip.compress(path[6:].encode("utf-8"))
+                connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(path[6:])}\r\n\r\n{body_compressed}", "utf-8"))
+            else:
+                connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(path[6:])}\r\n\r\n{path[6:]}", "utf-8"))
             return
         elif path.startswith("/user-agent"):
             header = get_header(headers,"User-Agent")
