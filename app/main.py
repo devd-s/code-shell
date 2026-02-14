@@ -64,7 +64,7 @@ def handle_client(connection: socket.socket, files_directory: str | None):
             close_hdr = "Connection: close \r\n" if connection_close else ""
 
             if path == "/":
-                connection.sendall(bytes("HTTP/1.1 200 OK\r\n{close_hdr}\r\n", "utf-8"))
+                connection.sendall(bytes(f"HTTP/1.1 200 OK\r\n{close_hdr}\r\n", "utf-8"))
                 #return
             elif path.startswith("/echo/"):
                 encoding_fetch= get_header(headers, "Accept-Encoding").lower()
