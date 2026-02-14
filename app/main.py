@@ -42,71 +42,72 @@ def get_args() -> str | None:
 
 def handle_client(connection: socket.socket, files_directory: str | None):
     """handle multiple connections of client"""
-    with connection:
-        raw = connection.recv(4096)
-        headers,body = get_body(raw)
-        method, path = parse_method(headers)
-        #path = parse(path)
+    while True:
+        with connection:
+            raw = connection.recv(4096)
+            headers,body = get_body(raw)
+            method, path = parse_method(headers)
+            #path = parse(path)
 
-        len_content = int(get_header(headers, "Content-Length") or 0)
-        while len(body) < len_content:
-            more = connection.recv(4096)
-            if not more:
-                break
-            body += more
+            len_content = int(get_header(headers, "Content-Length") or 0)
+            while len(body) < len_content:
+                more = connection.recv(4096)
+                if not more:
+                    break
+                body += more
 
-        if path == "/":
-            connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
-            return
-        elif path.startswith("/echo/"):
-            encoding_fetch= get_header(headers, "Accept-Encoding").lower()
-            #body_content = path[6:].encode("utf-8")
-            extra = ""
-            if encoding_fetch and "gzip" in encoding_fetch:
-                extra = "Content-Encoding: gzip\r\n"
-            if "gzip" in extra:
-                body_compressed =gzip.compress(path[6:].encode("utf-8"))
-                connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(body_compressed)}\r\n\r\n", "utf-8"))
-                connection.sendall(body_compressed)
+            if path == "/":
+                connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
+                return
+            elif path.startswith("/echo/"):
+                encoding_fetch= get_header(headers, "Accept-Encoding").lower()
+                #body_content = path[6:].encode("utf-8")
+                extra = ""
+                if encoding_fetch and "gzip" in encoding_fetch:
+                    extra = "Content-Encoding: gzip\r\n"
+                if "gzip" in extra:
+                    body_compressed =gzip.compress(path[6:].encode("utf-8"))
+                    connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(body_compressed)}\r\n\r\n", "utf-8"))
+                    connection.sendall(body_compressed)
+                else:
+                    connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(path[6:])}\r\n\r\n{path[6:]}", "utf-8"))
+                return
+            elif path.startswith("/user-agent"):
+                header = get_header(headers,"User-Agent")
+                connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header)}\r\n\r\n{header}", "utf-8"))
+                return
+            elif method == "GET" and path.startswith("/files/"):
+                if not files_directory:
+                    connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+                    return
+                filename=path[len("/files/"):]
+                basename= os.path.basename(filename)
+                full_path=os.path.join(files_directory,basename) # To get complete path
+                try:
+                    with open(full_path, "rb") as f:
+                        contents =f.read()
+                        connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {len(contents)}\r\n\r\n", "utf-8") + contents)
+                except FileNotFoundError:
+                    connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+                return
+            elif method == "POST" and path.startswith("/files/"):
+                if not files_directory:
+                    connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+                    return
+                filename=path[len("/files/"):]
+                basename= os.path.basename(filename)
+                full_path=os.path.join(files_directory,basename) # To get complete path
+                try:
+                    with open(full_path, "wb") as f:
+                        f.write(body[:len_content])
+                        connection.sendall(bytes(f"HTTP/1.1 201 Created\r\n\r\n", "utf-8"))
+                except FileNotFoundError:
+                    connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
+                except OSError:
+                    connection.sendall(b"HTTP/1.1 500 Internal Server Error\r\n\r\n")
+                return
             else:
-                connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(path[6:])}\r\n\r\n{path[6:]}", "utf-8"))
-            return
-        elif path.startswith("/user-agent"):
-            header = get_header(headers,"User-Agent")
-            connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header)}\r\n\r\n{header}", "utf-8"))
-            return
-        elif method == "GET" and path.startswith("/files/"):
-            if not files_directory:
                 connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
-                return
-            filename=path[len("/files/"):]
-            basename= os.path.basename(filename)
-            full_path=os.path.join(files_directory,basename) # To get complete path
-            try:
-                with open(full_path, "rb") as f:
-                    contents =f.read()
-                    connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {len(contents)}\r\n\r\n", "utf-8") + contents)
-            except FileNotFoundError:
-                connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
-            return
-        elif method == "POST" and path.startswith("/files/"):
-            if not files_directory:
-                connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
-                return
-            filename=path[len("/files/"):]
-            basename= os.path.basename(filename)
-            full_path=os.path.join(files_directory,basename) # To get complete path
-            try:
-                with open(full_path, "wb") as f:
-                    f.write(body[:len_content])
-                    connection.sendall(bytes(f"HTTP/1.1 201 Created\r\n\r\n", "utf-8"))
-            except FileNotFoundError:
-                connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
-            except OSError:
-                connection.sendall(b"HTTP/1.1 500 Internal Server Error\r\n\r\n")
-            return
-        else:
-            connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
 
 def get_header(request: str, header_name: str) -> str:
     """Get header value from HTTP Request"""
