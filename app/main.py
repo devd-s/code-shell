@@ -42,9 +42,6 @@ def get_args() -> str | None:
 def handle_client(connection: socket.socket, files_directory: str | None):
     """handle multiple connections of client"""
     with connection:
-        # _ = connection.recv(4096)
-        # connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
-        #request = connection.recv(4096).decode("utf-8")
         raw = connection.recv(4096)
         headers,body = get_body(raw)
         method, path = parse_method(headers)
@@ -61,6 +58,10 @@ def handle_client(connection: socket.socket, files_directory: str | None):
             connection.sendall(bytes("HTTP/1.1 200 OK\r\n\r\n", "utf-8"))
             return
         elif path.startswith("/echo/"):
+            encoding_fetch= get_header(headers, "Accept-encoding").lower()
+            extra = ""
+            if encoding_fetch == "gzip":
+                extra = "Content-Encoding: gzip\r\n"
             connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(path[6:])}\r\n\r\n{path[6:]}", "utf-8"))
             return
         elif path.startswith("/user-agent"):
