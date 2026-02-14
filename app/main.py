@@ -65,7 +65,7 @@ def handle_client(connection: socket.socket, files_directory: str | None):
 
             if path == "/":
                 connection.sendall(bytes(f"HTTP/1.1 200 OK\r\n{close_hdr}\r\n", "utf-8"))
-                #return
+
             elif path.startswith("/echo/"):
                 encoding_fetch= get_header(headers, "Accept-Encoding").lower()
                 #body_content = path[6:].encode("utf-8")
@@ -78,15 +78,15 @@ def handle_client(connection: socket.socket, files_directory: str | None):
                     connection.sendall(body_compressed)
                 else:
                     connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}{close_hdr}Content-Length: {len(path[6:])}\r\n\r\n{path[6:]}", "utf-8"))
-                #return
+
             elif path.startswith("/user-agent"):
                 header = get_header(headers,"User-Agent")
                 connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header)}\r\n\r\n{header}", "utf-8"))
-                #return
+
             elif method == "GET" and path.startswith("/files/"):
                 if not files_directory:
                     connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
-                    #return
+
                 filename=path[len("/files/"):]
                 basename= os.path.basename(filename)
                 full_path=os.path.join(files_directory,basename) # To get complete path
