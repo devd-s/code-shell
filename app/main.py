@@ -81,7 +81,7 @@ def handle_client(connection: socket.socket, files_directory: str | None):
 
             elif path.startswith("/user-agent"):
                 header = get_header(headers,"User-Agent")
-                connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header)}\r\n\r\n{header}", "utf-8"))
+                connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{close_hdr}Content-Length: {len(header)}\r\n\r\n{header}", "utf-8"))
 
             elif method == "GET" and path.startswith("/files/"):
                 if not files_directory:
