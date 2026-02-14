@@ -68,7 +68,7 @@ def handle_client(connection: socket.socket, files_directory: str | None):
                 body_compressed =gzip.compress(path[6:].encode("utf-8"))
                 connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(body_compressed)}\r\n{body_compressed}", "utf-8"))
             else:
-                connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(path[6:])}\r\n\r\n{path[6:]}", "utf-8"))
+                connection.sendall(bytes(f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n{extra}Content-Length: {len(path[6:])}\r\n{path[6:]}", "utf-8"))
             return
         elif path.startswith("/user-agent"):
             header = get_header(headers,"User-Agent")
