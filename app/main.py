@@ -47,7 +47,7 @@ def handle_client(connection: socket.socket, files_directory: str | None):
         raw = connection.recv(4096)
         if not raw:
             break
-        with connection:
+        if connection:
             headers,body = get_body(raw)
             method, path = parse_method(headers)
             #path = parse(path)
