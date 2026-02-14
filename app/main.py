@@ -116,6 +116,10 @@ def handle_client(connection: socket.socket, files_directory: str | None):
             else:
                 connection.sendall(bytes("HTTP/1.1 404 Not Found\r\n\r\n", "utf-8"))
 
+            if connection_close:
+                connection.close()
+
+
 def get_header(request: str, header_name: str) -> str:
     """Get header value from HTTP Request"""
 
